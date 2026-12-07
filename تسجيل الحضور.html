@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام تسجيل الحضور السحابي | Student Attendance</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      background-color: #f0f4f8;
+      margin: 0;
+      padding: 20px;
+      color: #1e293b;
+    }
+    .container {
+      max-width: 850px;
+      margin: 30px auto;
+      background: #ffffff;
+      padding: 25px 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    }
+    h1, h2 { color: #0f172a; margin-top: 0; }
+    .subtitle { color: #64748b; font-size: 0.95rem; margin-bottom: 20px; }
+    
+    /* نماذج الإدخال والأزرار */
+    .form-group { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.9rem; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    input:focus, select:focus { outline: none; border-color: #2563eb; }
+    
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-primary { background-color: #2563eb; color: white; }
+    .btn-primary:hover { background-color: #1d4ed8; }
+    .btn-success { background-color: #16a34a; color: white; }
+    .btn-success:hover { background-color: #15803d; }
+    .btn-warning { background-color: #f59e0b; color: white; padding: 6px 12px; font-size: 0.85rem; }
+    .btn-danger { background-color: #dc2626; color: white; padding: 6px 12px; font-size: 0.85rem; }
+    .btn-secondary { background-color: #64748b; color: white; }
+    
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 15px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      background: #f8fafc;
+      padding: 15px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 25px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      padding: 12px;
+      text-align: right;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    th { background-color: #f1f5f9; color: #334155; }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: bold;
+    }
+    .badge-present { background-color: #dcfce7; color: #166534; }
+    .badge-absent { background-color: #fee2e2; color: #991b1b; }
+    .badge-late { background-color: #fef3c7; color: #92400e; }
+    .error-msg { color: #dc2626; font-size: 0.9rem; margin-top: 10px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. صندوق تسجيل الدخول وإنشاء الحساب (authBox) -->
+  <div id="authBox" class="container" style="max-width: 450px;">
+    <h2>نظام تسجيل حضور الطلاب</h2>
+   
+    
+    <div class="form-group">
+      <label for="email">البريد الإلكتروني للمحاضر</label>
+      <input type="email" id="email" placeholder="example@university.edu" />
+    </div>
+    <div class="form-group">
+      <label for="password">كلمة المرور (6 أحرف على الأقل)</label>
+      <input type="password" id="password" placeholder="******" />
+    </div>
+    
+    <div style="display: flex; gap: 10px;">
+      <button id="loginBtn" class="btn-primary" style="flex: 1;">تسجيل الدخول</button>
+      <button id="signupBtn" class="btn-success" style="flex: 1;">إنشاء حساب جديد</button>
+    </div>
+    <p id="authError" class="error-msg"></p>
+  </div>
+
+  <!-- 2. صندوق التطبيق وإدارة الحضور (appBox) -->
+  <div id="appBox" class="container hidden">
+    <div class="header-bar">
+      <div>
+        <h2 style="margin-bottom: 4px;">سجل الحضور والغياب</h2>
+        <span id="userEmailDisplay" class="subtitle"></span>
+      </div>
+      <button id="logoutBtn" class="btn-secondary">تسجيل الخروج</button>
+    </div>
+
+    <!-- نموذج إضافة سجل حضور جديد (Create) -->
+    <div class="grid-form">
+      <div>
+        <label for="studentName">اسم الطالب</label>
+        <input type="text" id="studentName" placeholder="مثال: أحمد محمد" />
+      </div>
+      <div>
+        <label for="studentId">الرقم الجامعي</label>
+        <input type="text" id="studentId" placeholder="مثال: 20261045" />
+      </div>
+      <div>
+        <label for="attendanceDate">التاريخ</label>
+        <input type="date" id="attendanceDate" />
+      </div>
+      <div>
+        <label for="status">حالة الحضور</label>
+        <select id="status">
+          <option value="حاضر">حاضر</option>
+          <option value="غائب">غائب</option>
+          <option value="متأخر">متأخر</option>
+        </select>
+      </div>
+      <div style="display: flex; align-items: flex-end;">
+        <button id="addRecordBtn" class="btn-primary" style="width: 100%;">+ تسجيل الحضور</button>
+      </div>
+    </div>
+
+    <!-- جدول عرض السجلات (Read / Update / Delete) -->
+    <div style="overflow-x: auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>اسم الطالب</th>
+            <th>الرقم الجامعي</th>
+            <th>التاريخ</th>
+            <th>الحالة</th>
+            <th>الإجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="attendanceTableBody">
+          <!-- يتم تعبئة الصفوف تلقائياً من Firestore -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ربط مكتبات Firebase SDK (Modular v10) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import {
+      createUserWithEmailAndPassword,
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import {
+      addDoc,
+      collection,
+      deleteDoc,
+      doc,
+      getFirestore,
+      onSnapshot,
+      query,
+      serverTimestamp,
+      updateDoc,
+      where
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBK8bFhV_GXP2QlozvDEjB1kVQJlxdZIYk",
+      authDomain: "attendance-39b55.firebaseapp.com",
+      databaseURL: "https://attendance-39b55-default-rtdb.firebaseio.com",
+      projectId: "attendance-39b55",
+      storageBucket: "attendance-39b55.firebasestorage.app",
+      messagingSenderId: "880379027574",
+      appId: "1:880379027574:web:859f227b6b1b92054eff57",
+      measurementId: "G-VYSCTVNCS5"
+    };
+
+    // تهيئة Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const attendanceCollection = collection(db, "attendance");
+
+    // عناصر الواجهة
+    const authBox = document.getElementById("authBox");
+    const appBox = document.getElementById("appBox");
+    const authError = document.getElementById("authError");
+    const userEmailDisplay = document.getElementById("userEmailDisplay");
+    const tableBody = document.getElementById("attendanceTableBody");
+
+    // تعيين تاريخ اليوم افتراضياً
+    document.getElementById("attendanceDate").valueAsDate = new Date();
+
+    let currentUser = null;
+    let unsubscribeSnapshot = null;
+
+    // 1. إنشاء حساب جديد (Sign Up)
+    document.getElementById("signupBtn").addEventListener("click", async () => {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      authError.textContent = "";
+      try {
+        await createUserWithEmailAndPassword(auth, email, password);
+      } catch (error) {
+        authError.textContent = "خطأ في إنشاء الحساب: " + error.message;
+      }
+    });
+
+    // 2. تسجيل الدخول (Log In)
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      authError.textContent = "";
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (error) {
+        authError.textContent = "خطأ في تسجيل الدخول: تأكد من البريد وكلمة المرور.";
+      }
+    });
+
+    // 3. تسجيل الخروج (Log Out)
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+    });
+
+    // 4. مراقبة حالة المستخدم (onAuthStateChanged)
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        currentUser = user;
+        authBox.classList.add("hidden");
+        appBox.classList.remove("hidden");
+        userEmailDisplay.textContent = `مرحباً: ${user.email}`;
+        loadAttendanceRecords(user.uid);
+      } else {
+        currentUser = null;
+        authBox.classList.remove("hidden");
+        appBox.classList.add("hidden");
+        if (unsubscribeSnapshot) unsubscribeSnapshot();
+        tableBody.innerHTML = "";
+      }
+    });
+
+    // 5. إضافة سجل حضور جديد (Create)
+    document.getElementById("addRecordBtn").addEventListener("click", async () => {
+      const studentName = document.getElementById("studentName").value.trim();
+      const studentId = document.getElementById("studentId").value.trim();
+      const date = document.getElementById("attendanceDate").value;
+      const status = document.getElementById("status").value;
+
+      if (!studentName || !studentId || !date) {
+        alert("يرجى إدخال اسم الطالب والرقم الجامعي والتاريخ.");
+        return;
+      }
+
+      try {
+        await addDoc(attendanceCollection, {
+          uid: currentUser.uid, // ضروري لتطبيق قواعد الأمان (Security Rules)
+          studentName,
+          studentId,
+          date,
+          status,
+          createdAt: serverTimestamp()
+        });
+        document.getElementById("studentName").value = "";
+        document.getElementById("studentId").value = "";
+      } catch (error) {
+        alert("حدث خطأ أثناء الإضافة: " + error.message);
+      }
+    });
+
+    // 6. قراءة وعرض السجلات الخاصة بالمستخدم الحالي فقط (Read)
+    function loadAttendanceRecords(uid) {
+      const q = query(attendanceCollection, where("uid", "==", uid));
+      
+      unsubscribeSnapshot = onSnapshot(q, (snapshot) => {
+        tableBody.innerHTML = "";
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data();
+          const tr = document.createElement("tr");
+
+          let badgeClass = "badge-present";
+          if (data.status === "غائب") badgeClass = "badge-absent";
+          if (data.status === "متأخر") badgeClass = "badge-late";
+
+          tr.innerHTML = `
+            <td>${data.studentName}</td>
+            <td>${data.studentId}</td>
+            <td>${data.date}</td>
+            <td><span class="badge ${badgeClass}">${data.status}</span></td>
+            <td>
+              <button class="btn-warning" onclick="editStatus('${docSnap.id}', '${data.status}')">تغيير الحالة</button>
+              <button class="btn-danger" onclick="deleteRecord('${docSnap.id}')">حذف</button>
+            </td>
+          `;
+          tableBody.appendChild(tr);
+        });
+      });
+    }
+
+    // 7. تعديل حالة الحضور (Update)
+    window.editStatus = async (docId, currentStatus) => {
+      const nextStatus = currentStatus === "حاضر" ? "غائب" : (currentStatus === "غائب" ? "متأخر" : "حاضر");
+      try {
+        await updateDoc(doc(db, "attendance", docId), { status: nextStatus });
+      } catch (error) {
+        alert("خطأ أثناء التعديل: " + error.message);
+      }
+    };
+
+    // 8. حذف سجل الحضور (Delete)
+    window.deleteRecord = async (docId) => {
+      if (confirm("هل أنت متأكد من حذف هذا السجل؟")) {
+        try {
+          await deleteDoc(doc(db, "attendance", docId));
+        } catch (error) {
+          alert("خطأ أثناء الحذف: " + error.message);
+        }
+      }
+    };
+  </script>
+</body>
+</html>
