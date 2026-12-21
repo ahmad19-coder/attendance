@@ -4,115 +4,568 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>نظام تسجيل الحضور السحابي | Student Attendance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
   <style>
-    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #16a34a;
+      --success-hover: #15803d;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --warning-text: #92400e;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow: 0 12px 30px -8px rgba(15, 23, 42, 0.1), 0 4px 10px -4px rgba(15, 23, 42, 0.05);
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0f172a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary-soft: rgba(37, 99, 235, 0.18);
+      --success-bg: rgba(22, 163, 74, 0.2);
+      --success-text: #86efac;
+      --danger-bg: rgba(220, 38, 38, 0.2);
+      --danger-text: #fca5a5;
+      --warning-bg: rgba(217, 119, 6, 0.22);
+      --warning-text: #fcd34d;
+      --shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+    }
+
     body {
-      background-color: #f0f4f8;
       margin: 0;
-      padding: 20px;
-      color: #1e293b;
+      background:
+        radial-gradient(circle at top right, rgba(37, 99, 235, 0.08), transparent 36%),
+        radial-gradient(circle at bottom left, rgba(22, 163, 74, 0.06), transparent 32%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 16px 48px;
+      direction: rtl;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
+
     .container {
-      max-width: 850px;
-      margin: 30px auto;
-      background: #ffffff;
-      padding: 25px 30px;
-      border-radius: 12px;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      max-width: 1140px;
+      margin: 0 auto;
     }
-    h1, h2 { color: #0f172a; margin-top: 0; }
-    .subtitle { color: #64748b; font-size: 0.95rem; margin-bottom: 20px; }
-    
-    /* نماذج الإدخال والأزرار */
-    .form-group { margin-bottom: 15px; }
-    label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.9rem; }
-    input, select {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 1rem;
+
+    /* ===== شاشة تسجيل الدخول ===== */
+    #authBox {
+      max-width: 440px;
+      margin: 56px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 36px 30px;
+      text-align: center;
     }
-    input:focus, select:focus { outline: none; border-color: #2563eb; }
-    
-    button {
-      padding: 10px 18px;
-      border: none;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s;
+
+    .brand-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
     }
-    .btn-primary { background-color: #2563eb; color: white; }
-    .btn-primary:hover { background-color: #1d4ed8; }
-    .btn-success { background-color: #16a34a; color: white; }
-    .btn-success:hover { background-color: #15803d; }
-    .btn-warning { background-color: #f59e0b; color: white; padding: 6px 12px; font-size: 0.85rem; }
-    .btn-danger { background-color: #dc2626; color: white; padding: 6px 12px; font-size: 0.85rem; }
-    .btn-secondary { background-color: #64748b; color: white; }
-    
+
+    #authBox h2 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+    }
+
+    .auth-subtitle {
+      margin: 8px 0 24px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    #authBox .form-group {
+      text-align: right;
+      margin-bottom: 16px;
+    }
+
+    .auth-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    /* ===== البطاقة الرئيسية للتطبيق ===== */
+    #appBox {
+      background: var(--surface);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 28px;
+    }
+
     .header-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 15px;
-      margin-bottom: 20px;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 14px;
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
     }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .header-brand .brand-icon {
+      width: 46px;
+      height: 46px;
+      font-size: 1.35rem;
+      margin-bottom: 0;
+      border-radius: 13px;
+    }
+
+    .header-brand h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    #userEmailDisplay {
+      display: inline-block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 3px 12px;
+      border-radius: 999px;
+      margin-top: 4px;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ===== بطاقات الإحصائيات (KPI) ===== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.07);
+    }
+
+    .kpi-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .kpi-label {
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .kpi-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+
+    .kpi-total .kpi-icon   { background: var(--primary-soft); color: var(--primary); }
+    .kpi-present .kpi-icon { background: var(--success-bg); color: var(--success-text); }
+    .kpi-absent .kpi-icon  { background: var(--danger-bg); color: var(--danger-text); }
+    .kpi-rate .kpi-icon    { background: var(--warning-bg); color: var(--warning-text); }
+
+    .kpi-total   { border-right: 4px solid var(--primary); }
+    .kpi-present { border-right: 4px solid var(--success); }
+    .kpi-absent  { border-right: 4px solid var(--danger); }
+    .kpi-rate    { border-right: 4px solid var(--warning); }
+
+    /* ===== عنوان الأقسام ===== */
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ===== نموذج إضافة سجل ===== */
     .grid-form {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      background: #f8fafc;
-      padding: 15px;
-      border-radius: 10px;
-      border: 1px solid #e2e8f0;
-      margin-bottom: 25px;
+      gap: 14px;
+      align-items: end;
+      background: var(--surface-alt);
+      padding: 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 22px;
     }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.94rem;
+      background: var(--surface);
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    }
+
+    /* ===== شريط البحث والتصفية ===== */
+    .filters-bar {
+      display: grid;
+      grid-template-columns: 1.4fr 0.9fr auto auto;
+      gap: 10px;
+      align-items: center;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+    }
+
+    .filter-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* ===== الأزرار ===== */
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 0.93rem;
+      font-weight: 700;
+      transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-success:hover {
+      background: var(--success-hover);
+    }
+
+    .btn-secondary {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      padding: 9px 16px;
+      font-size: 0.88rem;
+    }
+
+    .btn-secondary:hover {
+      filter: brightness(0.95);
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .btn-ghost:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-ghost.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .icon-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+      margin-left: 6px;
+    }
+
+    .icon-btn.edit {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .icon-btn.delete {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .icon-btn:hover {
+      filter: brightness(0.94);
+    }
+
+    .error-msg {
+      color: var(--danger-text);
+      font-size: 0.88rem;
+      margin-top: 12px;
+      min-height: 20px;
+    }
+
+    /* ===== الجدول ===== */
+    .table-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 10px;
-    }
-    th, td {
-      padding: 12px;
       text-align: right;
-      border-bottom: 1px solid #e2e8f0;
     }
-    th { background-color: #f1f5f9; color: #334155; }
+
+    thead {
+      background: var(--surface-alt);
+    }
+
+    th {
+      padding: 14px 16px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.94rem;
+      vertical-align: middle;
+    }
+
+    tbody tr:hover {
+      background: var(--surface-alt);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
     .badge {
-      padding: 4px 10px;
-      border-radius: 20px;
-      font-size: 0.82rem;
-      font-weight: bold;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
     }
-    .badge-present { background-color: #dcfce7; color: #166534; }
-    .badge-absent { background-color: #fee2e2; color: #991b1b; }
-    .badge-late { background-color: #fef3c7; color: #92400e; }
-    .error-msg { color: #dc2626; font-size: 0.9rem; margin-top: 10px; }
-    .hidden { display: none; }
+
+    .badge-present { background: var(--success-bg); color: var(--success-text); }
+    .badge-absent  { background: var(--danger-bg); color: var(--danger-text); }
+    .badge-late    { background: var(--warning-bg); color: var(--warning-text); }
+
+    .empty-state {
+      text-align: center;
+      padding: 42px 16px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .empty-state span {
+      display: block;
+      font-size: 2.2rem;
+      margin-bottom: 8px;
+    }
+
+    /* ===== إشعارات Toast ===== */
+    #toastContainer {
+      position: fixed;
+      bottom: 22px;
+      left: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 9999;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      border-right: 4px solid var(--primary);
+      animation: fadeInUp 0.25s ease;
+    }
+
+    .toast.success { border-right-color: var(--success); }
+    .toast.error   { border-right-color: var(--danger); }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 900px) {
+      .filters-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      #authBox, #appBox {
+        padding: 18px;
+      }
+      .grid-form {
+        grid-template-columns: 1fr;
+      }
+      .header-bar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      #toastContainer {
+        right: 16px;
+        left: 16px;
+        bottom: 16px;
+      }
+    }
   </style>
 </head>
 <body>
 
   <!-- 1. صندوق تسجيل الدخول وإنشاء الحساب (authBox) -->
-  <div id="authBox" class="container" style="max-width: 450px;">
+  <div id="authBox" class="container">
+    <div class="brand-icon">🎓</div>
     <h2>نظام تسجيل حضور الطلاب</h2>
-   
-    
+    <p class="auth-subtitle">تسجيل الدخول أو إنشاء حساب جديد لإدارة الحضور والغياب.</p>
+
     <div class="form-group">
       <label for="email">البريد الإلكتروني للمحاضر</label>
       <input type="email" id="email" placeholder="example@university.edu" />
     </div>
     <div class="form-group">
       <label for="password">كلمة المرور (6 أحرف على الأقل)</label>
-      <input type="password" id="password" placeholder="******" />
+      <input type="password" id="password" placeholder="••••••" />
     </div>
-    
-    <div style="display: flex; gap: 10px;">
+
+    <div class="auth-actions">
       <button id="loginBtn" class="btn-primary" style="flex: 1;">تسجيل الدخول</button>
       <button id="signupBtn" class="btn-success" style="flex: 1;">إنشاء حساب جديد</button>
     </div>
@@ -122,14 +575,54 @@
   <!-- 2. صندوق التطبيق وإدارة الحضور (appBox) -->
   <div id="appBox" class="container hidden">
     <div class="header-bar">
-      <div>
-        <h2 style="margin-bottom: 4px;">سجل الحضور والغياب</h2>
-        <span id="userEmailDisplay" class="subtitle"></span>
+      <div class="header-brand">
+        <div class="brand-icon">📋</div>
+        <div>
+          <h2>سجل الحضور والغياب</h2>
+          <span id="userEmailDisplay"></span>
+        </div>
       </div>
-      <button id="logoutBtn" class="btn-secondary">تسجيل الخروج</button>
+      <div class="header-controls">
+        <button type="button" id="themeToggleBtn" class="btn-ghost" title="تبديل الوضع الليلي / النهاري">🌙 الوضع الداكن</button>
+        <button type="button" id="exportCsvBtn" class="btn-ghost" title="تصدير السجلات المعروضة إلى CSV">📥 تصدير CSV</button>
+        <button type="button" id="logoutBtn" class="btn-secondary">تسجيل الخروج</button>
+      </div>
+    </div>
+
+    <!-- بطاقات الإحصائيات السريعة (KPI Cards) -->
+    <div class="kpi-grid">
+      <div class="kpi-card kpi-total">
+        <div class="kpi-meta">
+          <span class="kpi-label">إجمالي السجلات</span>
+          <span class="kpi-value" id="kpiTotal">0</span>
+        </div>
+        <div class="kpi-icon">📊</div>
+      </div>
+      <div class="kpi-card kpi-present">
+        <div class="kpi-meta">
+          <span class="kpi-label">الحاضرون</span>
+          <span class="kpi-value" id="kpiPresent">0</span>
+        </div>
+        <div class="kpi-icon">✅</div>
+      </div>
+      <div class="kpi-card kpi-absent">
+        <div class="kpi-meta">
+          <span class="kpi-label">الغائبون</span>
+          <span class="kpi-value" id="kpiAbsent">0</span>
+        </div>
+        <div class="kpi-icon">❌</div>
+      </div>
+      <div class="kpi-card kpi-rate">
+        <div class="kpi-meta">
+          <span class="kpi-label">نسبة الحضور</span>
+          <span class="kpi-value" id="kpiRate">0%</span>
+        </div>
+        <div class="kpi-icon">📈</div>
+      </div>
     </div>
 
     <!-- نموذج إضافة سجل حضور جديد (Create) -->
+    <h3 class="section-title">إضافة سجل حضور جديد</h3>
     <div class="grid-form">
       <div>
         <label for="studentName">اسم الطالب</label>
@@ -151,13 +644,33 @@
           <option value="متأخر">متأخر</option>
         </select>
       </div>
-      <div style="display: flex; align-items: flex-end;">
+      <div>
         <button id="addRecordBtn" class="btn-primary" style="width: 100%;">+ تسجيل الحضور</button>
       </div>
     </div>
 
+    <!-- شريط البحث والتصفية حسب التاريخ والحالة -->
+    <div class="filters-bar">
+      <input type="text" id="searchInput" placeholder="بحث بالاسم أو الرقم الجامعي" aria-label="بحث بالاسم أو الرقم الجامعي" />
+      <input type="date" id="filterDate" title="تصفية حسب تاريخ محدد أو يوم سابق" aria-label="تصفية حسب التاريخ" />
+      <div class="filter-actions">
+        <button type="button" class="btn-ghost active" data-status="ALL">الكل</button>
+        <button type="button" class="btn-ghost" data-status="حاضر">حاضر</button>
+        <button type="button" class="btn-ghost" data-status="غائب">غائب</button>
+        <button type="button" class="btn-ghost" data-status="متأخر">متأخر</button>
+      </div>
+      <div class="filter-actions">
+        <button type="button" id="todayFilterBtn" class="btn-ghost">اليوم</button>
+        <button type="button" id="clearFiltersBtn" class="btn-ghost">كل الأيام</button>
+      </div>
+    </div>
+
+    <div class="table-meta">
+      <span id="recordsSummary">عرض السجلات</span>
+    </div>
+
     <!-- جدول عرض السجلات (Read / Update / Delete) -->
-    <div style="overflow-x: auto;">
+    <div class="table-wrapper">
       <table>
         <thead>
           <tr>
@@ -168,14 +681,15 @@
             <th>الإجراءات</th>
           </tr>
         </thead>
-        <tbody id="attendanceTableBody">
-          <!-- يتم تعبئة الصفوف تلقائياً من Firestore -->
-        </tbody>
+        <tbody id="attendanceTableBody"></tbody>
       </table>
     </div>
   </div>
 
-  <!-- ربط مكتبات Firebase SDK (Modular v10) -->
+  <!-- حاوية إشعارات Toast -->
+  <div id="toastContainer"></div>
+
+  <!-- ربط مكتبات Firebase SDK (Modular v13.4.0) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import {
@@ -209,7 +723,6 @@
       measurementId: "G-VYSCTVNCS5"
     };
 
-    // تهيئة Firebase
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
@@ -221,12 +734,187 @@
     const authError = document.getElementById("authError");
     const userEmailDisplay = document.getElementById("userEmailDisplay");
     const tableBody = document.getElementById("attendanceTableBody");
+    const attendanceDateInput = document.getElementById("attendanceDate");
+    const searchInput = document.getElementById("searchInput");
+    const filterDateInput = document.getElementById("filterDate");
+    const todayFilterBtn = document.getElementById("todayFilterBtn");
+    const clearFiltersBtn = document.getElementById("clearFiltersBtn");
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    const exportCsvBtn = document.getElementById("exportCsvBtn");
+    const recordsSummary = document.getElementById("recordsSummary");
+    const toastContainer = document.getElementById("toastContainer");
+
+    function showToast(message, type = "info") {
+      const toast = document.createElement("div");
+      toast.className = `toast ${type}`;
+      toast.textContent = message;
+      toastContainer.appendChild(toast);
+      setTimeout(() => toast.remove(), 2600);
+    }
+
+    function getTodayIsoDate() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    // الوضع الداكن
+    const savedTheme = localStorage.getItem("attendanceTheme");
+    if (savedTheme === "dark") {
+      document.body.classList.add("dark");
+      themeToggleBtn.textContent = "☀️ الوضع الفاتح";
+    }
+
+    themeToggleBtn.addEventListener("click", () => {
+      const isDark = document.body.classList.toggle("dark");
+      themeToggleBtn.textContent = isDark ? "☀️ الوضع الفاتح" : "🌙 الوضع الداكن";
+      localStorage.setItem("attendanceTheme", isDark ? "dark" : "light");
+    });
 
     // تعيين تاريخ اليوم افتراضياً
-    document.getElementById("attendanceDate").valueAsDate = new Date();
+    const todayIso = getTodayIsoDate();
+    attendanceDateInput.value = todayIso;
+    filterDateInput.value = todayIso;
 
     let currentUser = null;
     let unsubscribeSnapshot = null;
+    let allAttendanceRecords = [];
+    let currentFilteredRecords = [];
+    let selectedStatusFilter = "ALL";
+
+    function escapeHtml(value = "") {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function setActiveStatusButton(status) {
+      selectedStatusFilter = status;
+      document.querySelectorAll(".filters-bar [data-status]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.status === status);
+      });
+    }
+
+    function renderFilteredAttendance() {
+      const searchTerm = searchInput.value.trim().toLowerCase();
+      const dateFilter = filterDateInput.value;
+
+      currentFilteredRecords = allAttendanceRecords.filter((item) => {
+        const matchesSearch =
+          !searchTerm ||
+          (item.studentName || "").toLowerCase().includes(searchTerm) ||
+          (item.studentId || "").toLowerCase().includes(searchTerm);
+
+        const matchesDate = !dateFilter || item.date === dateFilter;
+        const matchesStatus =
+          selectedStatusFilter === "ALL" || item.status === selectedStatusFilter;
+
+        return matchesSearch && matchesDate && matchesStatus;
+      });
+
+      tableBody.innerHTML = "";
+
+      let total = 0;
+      let present = 0;
+      let absent = 0;
+
+      if (currentFilteredRecords.length === 0) {
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="5">
+              <div class="empty-state">
+                <span>📅</span>
+                لا توجد سجلات مطابقة للتاريخ أو الفلتر المحدد.
+              </div>
+            </td>
+          </tr>
+        `;
+      } else {
+        currentFilteredRecords.forEach((data) => {
+          total++;
+          if (data.status === "حاضر") present++;
+          if (data.status === "غائب") absent++;
+
+          let badgeClass = "badge-present";
+          if (data.status === "غائب") badgeClass = "badge-absent";
+          if (data.status === "متأخر") badgeClass = "badge-late";
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${escapeHtml(data.studentName || "")}</td>
+            <td>${escapeHtml(data.studentId || "")}</td>
+            <td>${escapeHtml(data.date || "")}</td>
+            <td><span class="badge ${badgeClass}">${escapeHtml(data.status || "")}</span></td>
+            <td>
+              <button class="icon-btn edit" title="تغيير الحالة" onclick="editStatus('${data.id}', '${escapeHtml(data.status || "")}')">✏️ تغيير الحالة</button>
+              <button class="icon-btn delete" title="حذف السجل" onclick="deleteRecord('${data.id}')">🗑️ حذف</button>
+            </td>
+          `;
+          tableBody.appendChild(tr);
+        });
+      }
+
+      const rate = total > 0 ? Math.round((present / total) * 100) : 0;
+      document.getElementById("kpiTotal").textContent = total;
+      document.getElementById("kpiPresent").textContent = present;
+      document.getElementById("kpiAbsent").textContent = absent;
+      document.getElementById("kpiRate").textContent = `${rate}%`;
+
+      recordsSummary.textContent = dateFilter
+        ? `عرض ${total} سجل ليوم ${dateFilter}`
+        : `عرض ${total} سجل من جميع الأيام`;
+    }
+
+    // تصدير إلى CSV
+    exportCsvBtn.addEventListener("click", () => {
+      if (currentFilteredRecords.length === 0) {
+        showToast("لا توجد سجلات لتصديرها", "error");
+        return;
+      }
+      const headers = ["اسم الطالب", "الرقم الجامعي", "التاريخ", "الحالة"];
+      const rows = currentFilteredRecords.map((r) => [
+        `"${String(r.studentName || "").replaceAll('"', '""')}"`,
+        `"${String(r.studentId || "").replaceAll('"', '""')}"`,
+        `"${String(r.date || "").replaceAll('"', '""')}"`,
+        `"${String(r.status || "").replaceAll('"', '""')}"`
+      ]);
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows.map((row) => row.join(","))].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `attendance-${filterDateInput.value || "all"}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("تم تصدير الملف بنجاح", "success");
+    });
+
+    // أحداث البحث والتصفية
+    searchInput.addEventListener("input", renderFilteredAttendance);
+    filterDateInput.addEventListener("change", renderFilteredAttendance);
+
+    todayFilterBtn.addEventListener("click", () => {
+      filterDateInput.value = getTodayIsoDate();
+      renderFilteredAttendance();
+    });
+
+    clearFiltersBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      filterDateInput.value = "";
+      setActiveStatusButton("ALL");
+      renderFilteredAttendance();
+    });
+
+    document.querySelectorAll(".filters-bar [data-status]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setActiveStatusButton(btn.dataset.status);
+        renderFilteredAttendance();
+      });
+    });
 
     // 1. إنشاء حساب جديد (Sign Up)
     document.getElementById("signupBtn").addEventListener("click", async () => {
@@ -235,6 +923,7 @@
       authError.textContent = "";
       try {
         await createUserWithEmailAndPassword(auth, email, password);
+        showToast("تم إنشاء الحساب بنجاح", "success");
       } catch (error) {
         authError.textContent = "خطأ في إنشاء الحساب: " + error.message;
       }
@@ -264,13 +953,23 @@
         authBox.classList.add("hidden");
         appBox.classList.remove("hidden");
         userEmailDisplay.textContent = `مرحباً: ${user.email}`;
+        filterDateInput.value = getTodayIsoDate();
         loadAttendanceRecords(user.uid);
       } else {
         currentUser = null;
+        allAttendanceRecords = [];
+        currentFilteredRecords = [];
         authBox.classList.remove("hidden");
         appBox.classList.add("hidden");
         if (unsubscribeSnapshot) unsubscribeSnapshot();
         tableBody.innerHTML = "";
+        searchInput.value = "";
+        filterDateInput.value = getTodayIsoDate();
+        setActiveStatusButton("ALL");
+        document.getElementById("kpiTotal").textContent = "0";
+        document.getElementById("kpiPresent").textContent = "0";
+        document.getElementById("kpiAbsent").textContent = "0";
+        document.getElementById("kpiRate").textContent = "0%";
       }
     });
 
@@ -278,17 +977,17 @@
     document.getElementById("addRecordBtn").addEventListener("click", async () => {
       const studentName = document.getElementById("studentName").value.trim();
       const studentId = document.getElementById("studentId").value.trim();
-      const date = document.getElementById("attendanceDate").value;
+      const date = attendanceDateInput.value;
       const status = document.getElementById("status").value;
 
       if (!studentName || !studentId || !date) {
-        alert("يرجى إدخال اسم الطالب والرقم الجامعي والتاريخ.");
+        showToast("يرجى إدخال اسم الطالب والرقم الجامعي والتاريخ", "error");
         return;
       }
 
       try {
         await addDoc(attendanceCollection, {
-        ownerUid: currentUser.uid, // ضروري لتطبيق قواعد الأمان (Security Rules)
+          ownerUid: currentUser.uid,
           studentName,
           studentId,
           date,
@@ -297,37 +996,24 @@
         });
         document.getElementById("studentName").value = "";
         document.getElementById("studentId").value = "";
+        showToast("تم تسجيل الحضور بنجاح", "success");
       } catch (error) {
-        alert("حدث خطأ أثناء الإضافة: " + error.message);
+        showToast("حدث خطأ أثناء الإضافة: " + error.message, "error");
       }
     });
 
     // 6. قراءة وعرض السجلات الخاصة بالمستخدم الحالي فقط (Read)
     function loadAttendanceRecords(uid) {
       const q = query(attendanceCollection, where("ownerUid", "==", uid));
-      
+
       unsubscribeSnapshot = onSnapshot(q, (snapshot) => {
-        tableBody.innerHTML = "";
-        snapshot.forEach((docSnap) => {
-          const data = docSnap.data();
-          const tr = document.createElement("tr");
+        allAttendanceRecords = snapshot.docs.map((docSnap) => ({
+          id: docSnap.id,
+          ...docSnap.data()
+        }));
 
-          let badgeClass = "badge-present";
-          if (data.status === "غائب") badgeClass = "badge-absent";
-          if (data.status === "متأخر") badgeClass = "badge-late";
-
-          tr.innerHTML = `
-            <td>${data.studentName}</td>
-            <td>${data.studentId}</td>
-            <td>${data.date}</td>
-            <td><span class="badge ${badgeClass}">${data.status}</span></td>
-            <td>
-              <button class="btn-warning" onclick="editStatus('${docSnap.id}', '${data.status}')">تغيير الحالة</button>
-              <button class="btn-danger" onclick="deleteRecord('${docSnap.id}')">حذف</button>
-            </td>
-          `;
-          tableBody.appendChild(tr);
-        });
+        allAttendanceRecords.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+        renderFilteredAttendance();
       });
     }
 
@@ -336,8 +1022,9 @@
       const nextStatus = currentStatus === "حاضر" ? "غائب" : (currentStatus === "غائب" ? "متأخر" : "حاضر");
       try {
         await updateDoc(doc(db, "attendance", docId), { status: nextStatus });
+        showToast(`تم تحديث الحالة إلى: ${nextStatus}`, "success");
       } catch (error) {
-        alert("خطأ أثناء التعديل: " + error.message);
+        showToast("خطأ أثناء التعديل: " + error.message, "error");
       }
     };
 
@@ -346,8 +1033,9 @@
       if (confirm("هل أنت متأكد من حذف هذا السجل؟")) {
         try {
           await deleteDoc(doc(db, "attendance", docId));
+          showToast("تم حذف السجل", "success");
         } catch (error) {
-          alert("خطأ أثناء الحذف: " + error.message);
+          showToast("خطأ أثناء الحذف: " + error.message, "error");
         }
       }
     };
