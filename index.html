@@ -288,7 +288,7 @@
 
       try {
         await addDoc(attendanceCollection, {
-        owneruid: currentUser.uid, // ضروري لتطبيق قواعد الأمان (Security Rules)
+        ownerUid: currentUser.uid, // ضروري لتطبيق قواعد الأمان (Security Rules)
           studentName,
           studentId,
           date,
@@ -304,7 +304,7 @@
 
     // 6. قراءة وعرض السجلات الخاصة بالمستخدم الحالي فقط (Read)
     function loadAttendanceRecords(uid) {
-      const q = query(attendanceCollection, where("owneruid", "==", uid));
+      const q = query(attendanceCollection, where("ownerUid", "==", uid));
       
       unsubscribeSnapshot = onSnapshot(q, (snapshot) => {
         tableBody.innerHTML = "";
